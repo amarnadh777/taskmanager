@@ -1,6 +1,6 @@
-import { Trash2, Circle, CircleCheck, Pencil } from "lucide-react";
+import { Trash2, Circle, CircleCheck, Pencil, LoaderCircle } from "lucide-react";
 import EditTaskModal from "./EditTaskModal";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 const TaskCard = ({ task, onUpdateStatus, onDeleteTask, onEditTask }) => {
   const statusColors = {
@@ -10,6 +10,22 @@ const TaskCard = ({ task, onUpdateStatus, onDeleteTask, onEditTask }) => {
   };
 
   const [isEditing, setIsEditing] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const deleteInProgress = useRef(false);
+
+  const handleDelete = async () => {
+    if (deleteInProgress.current) return;
+
+    deleteInProgress.current = true;
+    setIsDeleting(true);
+
+    try {
+      await onDeleteTask(task._id);
+    } finally {
+      deleteInProgress.current = false;
+      setIsDeleting(false);
+    }
+  };
 
   return (
     <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-wrap items-center gap-4">
@@ -89,11 +105,16 @@ const TaskCard = ({ task, onUpdateStatus, onDeleteTask, onEditTask }) => {
 
         <button
           type="button"
-          onClick={() => onDeleteTask(task._id)}
-          aria-label={`Delete ${task.title}`}
-          className="text-red-500 hover:bg-red-50 p-2 rounded-lg cursor-pointer"
+          onClick={handleDelete}
+          disabled={isDeleting}
+          aria-label={isDeleting ? `Deleting ${task.title}` : `Delete ${task.title}`}
+          className="text-red-500 hover:bg-red-50 p-2 rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <Trash2 size={18} />
+          {isDeleting ? (
+            <LoaderCircle size={18} className="animate-spin" />
+          ) : (
+            <Trash2 size={18} />
+          )}
         </button>
       </div>
     </div>
