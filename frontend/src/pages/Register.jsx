@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { SquareCheckBig, Eye, EyeOff } from "lucide-react";
+import { SquareCheckBig, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import {registerUser} from "../service/authSerive"
 import toast from "react-hot-toast";
@@ -26,6 +26,7 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
   e.preventDefault();
+  if (loading) return;
   setError("");
 
   if (form.password.length < 8) {
@@ -116,6 +117,7 @@ const Register = () => {
                 onChange={handleChange}
                 autoComplete="name"
                 required
+                disabled={loading}
                 className={inputClass}
               />
             </div>
@@ -135,6 +137,7 @@ const Register = () => {
                 onChange={handleChange}
                 autoComplete="email"
                 required
+                disabled={loading}
                 className={inputClass}
               />
             </div>
@@ -155,6 +158,7 @@ const Register = () => {
                   onChange={handleChange}
                   autoComplete="new-password"
                   required
+                  disabled={loading}
                   className={`${inputClass} pr-12`}
                 />
 
@@ -162,6 +166,7 @@ const Register = () => {
                   type="button"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword(!showPassword)}
+                  disabled={loading}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 cursor-pointer"
                 >
                   {showPassword ? (
@@ -188,15 +193,24 @@ const Register = () => {
                 onChange={handleChange}
                 autoComplete="new-password"
                 required
+                disabled={loading}
                 className={inputClass}
               />
             </div>
 
             <button
               type="submit"
-              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg transition cursor-pointer"
+              disabled={loading}
+              className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Create account
+              {loading ? (
+                <>
+                  <LoaderCircle size={20} className="animate-spin" />
+                  Creating account...
+                </>
+              ) : (
+                "Create account"
+              )}
             </button>
 
           </form>
